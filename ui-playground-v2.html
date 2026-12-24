@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Northstar — Focus Workspace</title>
+  <style>
+    /* ============================================================
+       QUICK CUSTOMIZATION
+       Change these variables first to tune the overall direction.
+       ============================================================ */
+    :root {
+      --accent: #6558d9;
+      --accent-2: #8c80f3;
+      --accent-soft: #f0eeff;
+      --page: #f7f8fb;
+      --surface: #ffffff;
+      --surface-soft: #fbfbfe;
+      --surface-muted: #f3f4f8;
+      --text: #202331;
+      --muted: #73798a;
+      --faint: #9aa0ae;
+      --border: #e8eaf0;
+      --green: #238665;
+      --green-soft: #eaf7f1;
+      --amber: #a56c18;
+      --amber-soft: #fff6e7;
+      --blue: #3972bd;
+      --blue-soft: #edf5ff;
+      --pink: #a44b79;
+      --pink-soft: #fff0f6;
+      --code-bg: #191d29;
+      --code-text: #e6e9f2;
+      --shadow: 0 18px 55px rgba(33, 37, 57, .09);
+      --shadow-soft: 0 7px 25px rgba(33, 37, 57, .06);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --article-width: 760px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --accent: #a69bff;
+      --accent-2: #c2baff;
+      --accent-soft: #302d4d;
+      --page: #171922;
+      --surface: #20232e;
+      --surface-soft: #242834;
+      --surface-muted: #2b303d;
+      --text: #f0f1f7;
+      --muted: #adb2c1;
+      --faint: #81889a;
+      --border: #353a49;
+      --green: #70c6a5;
+      --green-soft: #1d382f;
+      --amber: #e7b968;
+      --amber-soft: #3d3220;
+      --blue: #8abaff;
+      --blue-soft: #24354a;
+      --pink: #e3a0c1;
+      --pink-soft: #3d2935;
+      --code-bg: #12151e;
+      --code-text: #e6e9f2;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .25);
+      --shadow-soft: 0 7px 25px rgba(0, 0, 0, .18);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -22%, rgba(131, 119, 234, .10), transparent 48%),
+        var(--page);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      transition: background .2s ease, color .2s ease;
+    }
+    button, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    a { color: inherit; }
+
+    /* The answer is the app. Keep the visual centre quiet and generous. */
+    .page-shell { min-height: 100vh; }
+    .reading-area {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 62px 34px 190px;
+    }
+    .article-grid {
+      display: grid;
+      grid-template-columns: minmax(0, var(--article-width)) 210px;
+      gap: 54px;
+      justify-content: center;
+      align-items: start;
+    }
+    .article { min-width: 0; }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+    .meta-pill {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--accent);
+      background: var(--surface);
+      letter-spacing: .08em;
+    }
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(34px, 5vw, 53px);
+      line-height: 1.08;
+      letter-spacing: -.055em;
+      font-weight: 760;
+    }
+    .dek {
+      max-width: 700px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 18px);
+      line-height: 1.75;
+    }
+    .author-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 26px 0 34px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid var(--border);
+    }
+    .author-avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(145deg, #8578ee, #5145bf);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .author-name { font-size: 12px; font-weight: 700; }
+    .author-detail { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .article-tools { margin-left: auto; display: flex; gap: 7px; }
+    .soft-icon {
+      width: 33px;
+      height: 33px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .soft-icon:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    .article-section { margin: 0 0 34px; scroll-margin-top: 30px; }
+    .article-section h2 {
+      margin: 0 0 13px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -.035em;
+    }
+    .article-section p {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    .article-section p strong { color: var(--text); font-weight: 700; }
+    .highlight {
+      color: var(--text);
+      font-weight: 700;
+      padding: 1px 4px 2px;
+      border-radius: 5px;
+      background: linear-gradient(transparent 47%, rgba(255, 218, 121, .58) 47%);
+    }
+    [data-theme="dark"] .highlight { background: linear-gradient(transparent 47%, rgba(161, 126, 55, .48) 47%); }
+    .inline-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* An editorial insight block, rather than a generic chat bubble. */
+    .insight-block {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 13px;
+      margin: 25px 0 27px;
+      padding: 19px 20px;
+      border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+      border-radius: var(--radius-md);
+      background: linear-gradient(110deg, var(--accent-soft), var(--surface) 74%);
+    }
+    .insight-icon {
+      width: 32px; height: 32px; display: grid; place-items: center;
+      border-radius: 10px; color: var(--accent); background: var(--surface);
+      font-size: 16px; box-shadow: var(--shadow-soft);
+    }
+    .insight-label { margin: 1px 0 6px; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .insight-block p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.75; }
+
+    /* Interactive 3-step illustration. */
+    .visual-card {
+      margin: 25px 0 28px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+    }
+    .visual-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .visual-title { font-size: 12px; font-weight: 750; }
+    .visual-subtitle { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .visual-kicker { color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .flow-steps {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr 30px 1fr;
+      align-items: center;
+      gap: 7px;
+      padding: 20px 18px 17px;
+    }
+    .flow-step {
+      min-width: 0;
+      min-height: 108px;
+      padding: 14px 10px 12px;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: .16s ease;
+    }
+    .flow-step:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .flow-step.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .step-num { display: block; margin-bottom: 10px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+    .step-symbol { display: block; margin-bottom: 8px; font-size: 20px; }
+    .step-name { display: block; font-size: 11px; font-weight: 750; line-height: 1.35; }
+    .step-caption { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.45; }
+    .flow-arrow { color: var(--faint); text-align: center; font-size: 16px; }
+    .step-detail {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 0 18px 18px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--surface-muted);
+    }
+    .step-detail-mark { color: var(--accent); font-size: 14px; line-height: 1.5; }
+    .step-detail strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .step-detail span { display: block; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .visual-foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; color: var(--muted); background: var(--surface-soft); border-top: 1px solid var(--border); font-size: 10px; }
+
+    /* A compact comparison element. */
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 19px 0 25px;
+    }
+    .compare-card { padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .compare-card.bad { background: color-mix(in srgb, var(--amber-soft) 38%, var(--surface)); }
+    .compare-card.good { background: color-mix(in srgb, var(--green-soft) 43%, var(--surface)); }
+    .compare-label { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .compare-card.bad .compare-label { color: var(--amber); }
+    .compare-card.good .compare-label { color: var(--green); }
+    .compare-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+
+    /* Code example with copy action. */
+    .code-card { margin: 21px 0 27px; overflow: hidden; border: 1px solid #282d3a; border-radius: 14px; background: var(--code-bg); color: var(--code-text); }
+    .code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.09); color: #aeb5c7; font-size: 10px; }
+    .code-head strong { color: #e3e7f1; font-weight: 650; }
+    .copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid rgba(255,255,255,.15); border-radius: 7px; color: #cbd1df; background: rgba(255,255,255,.05); font-size: 10px; cursor: pointer; }
+    .copy-btn:hover { background: rgba(255,255,255,.12); }
+    pre { margin: 0; padding: 15px 17px 17px; overflow-x: auto; color: var(--code-text); font: 12px/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .code-comment { color: #8d99ae; }
+    .code-command { color: #b7aaff; }
+    .code-string { color: #b5db9b; }
+
+    /* Expandable deep-dive sections. */
+    .accordion { margin: 15px 0; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); overflow: hidden; }
+    .accordion-trigger {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 15px 16px; text-align: left; border: 0; background: transparent; cursor: pointer;
+    }
+    .accordion-trigger:hover { background: var(--surface-soft); }
+    .accordion-icon { width: 27px; height: 27px; display: grid; place-items: center; flex: 0 0 27px; border-radius: 8px; color: var(--accent); background: var(--accent-soft); }
+    .accordion-title { flex: 1; font-size: 12px; font-weight: 700; }
+    .accordion-hint { color: var(--muted); font-size: 10px; }
+    .chevron { color: var(--muted); transition: transform .18s ease; }
+    .accordion.open .chevron { transform: rotate(180deg); }
+    .accordion-content { display: none; padding: 0 17px 16px 53px; }
+    .accordion.open .accordion-content { display: block; }
+    .accordion-content p { margin: 0; font-size: 12px; line-height: 1.8; }
+
+    .takeaway-list { display: grid; gap: 9px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .takeaway-list li { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .check-mark { display: grid; place-items: center; width: 18px; height: 18px; flex: 0 0 18px; border-radius: 6px; color: var(--green); background: var(--green-soft); font-size: 11px; font-weight: 900; }
+
+    .end-note {
+      margin: 31px 0 0;
+      padding: 18px 19px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .end-note strong { color: var(--text); }
+
+    /* Right rail: helpful but visually quiet. */
+    .article-rail { position: sticky; top: 48px; padding-top: 5px; }
+    .rail-label { margin-bottom: 13px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .toc { display: grid; gap: 3px; margin-bottom: 25px; }
+    .toc a { padding: 7px 9px; border-left: 2px solid transparent; border-radius: 0 7px 7px 0; color: var(--muted); text-decoration: none; font-size: 10px; line-height: 1.5; transition: .14s ease; }
+    .toc a:hover, .toc a.active { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .rail-card { padding: 14px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+    .rail-card + .rail-card { margin-top: 11px; }
+    .rail-card-label { margin-bottom: 8px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .rail-card strong { display: block; font-size: 12px; line-height: 1.5; }
+    .rail-card p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .progress-track { height: 4px; margin-top: 11px; overflow: hidden; border-radius: 9px; background: var(--surface-muted); }
+    .progress-fill { width: 15%; height: 100%; border-radius: inherit; background: var(--accent); transition: width .2s ease; }
+    .rail-action { margin-top: 11px; padding: 0; border: 0; color: var(--accent); background: transparent; font-size: 10px; font-weight: 750; cursor: pointer; }
+
+    /* A very small prompt dock is always available. */
+    .composer-dock {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 22px;
+      width: min(820px, calc(100vw - 34px));
+      transform: translateX(-50%);
+      padding: 9px 10px 9px 17px;
+      border: 1px solid color-mix(in srgb, var(--border) 78%, var(--accent));
+      border-radius: 19px;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      box-shadow: 0 13px 45px rgba(28, 32, 51, .14);
+      backdrop-filter: blur(18px);
+    }
+    .composer-main { display: flex; align-items: center; gap: 10px; }
+    .composer-mark { width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center; border-radius: 9px; color: var(--accent); background: var(--accent-soft); font-size: 13px; }
+    .composer-dock textarea {
+      width: 100%; min-width: 0; min-height: 26px; max-height: 100px; resize: none;
+      padding: 4px 0; border: 0; outline: 0; color: var(--text); background: transparent;
+      font: inherit; font-size: 12px; line-height: 1.55;
+    }
+    .composer-dock textarea::placeholder { color: var(--faint); }
+    .composer-actions { display: flex; align-items: center; gap: 6px; }
+    .dock-button {
+      width: 33px; height: 33px; display: grid; place-items: center;
+      border: 1px solid transparent; border-radius: 11px; color: var(--muted);
+      background: transparent; cursor: pointer; transition: .15s ease;
+    }
+    .dock-button:hover { color: var(--accent); background: var(--accent-soft); }
+    .dock-button.voice { border-color: var(--border); background: var(--surface-soft); }
+    .dock-button.voice.listening { color: #fff; background: #d75b76; border-color: #d75b76; animation: pulse 1.2s infinite; }
+    .dock-button.send { color: white; background: var(--accent); }
+    .dock-button.send:hover { filter: brightness(1.08); }
+    .dock-hint { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 36px; color: var(--faint); font-size: 9px; }
+    .dock-hint span { display: inline-flex; align-items: center; gap: 4px; }
+    .dock-status { margin-left: auto; color: var(--accent); font-weight: 650; }
+
+    /* The three dots reveal all the usual app chrome only on demand. */
+    .chrome-trigger {
+      position: fixed; z-index: 45; top: 19px; right: 22px;
+      width: 39px; height: 39px; display: grid; place-items: center;
+      border: 1px solid var(--border); border-radius: 13px;
+      color: var(--muted); background: color-mix(in srgb, var(--surface) 90%, transparent);
+      box-shadow: var(--shadow-soft); cursor: pointer; backdrop-filter: blur(12px);
+      font-size: 20px; letter-spacing: 1px;
+    }
+    .chrome-trigger:hover { color: var(--accent); border-color: var(--accent); }
+    .chrome-layer { position: fixed; z-index: 40; inset: 0; visibility: hidden; pointer-events: none; }
+    .chrome-layer.visible { visibility: visible; pointer-events: auto; }
+    .chrome-backdrop { position: absolute; inset: 0; background: rgba(21, 23, 34, .14); opacity: 0; transition: opacity .2s ease; }
+    .chrome-layer.visible .chrome-backdrop { opacity: 1; }
+    .chrome-sidebar {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 264px;
+      display: flex; flex-direction: column; padding: 24px 16px 17px;
+      border-right: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow); transform: translateX(-102%); transition: transform .22s ease;
+    }
+    .chrome-layer.visible .chrome-sidebar { transform: translateX(0); }
+    .chrome-topbar {
+      position: absolute; top: 0; left: 264px; right: 0; height: 58px;
+      display: flex; align-items: center; justify-content: space-between; gap: 15px;
+      padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--surface);
+      box-shadow: 0 5px 20px rgba(30, 34, 48, .04);
+      opacity: 0; transform: translateY(-100%); transition: .22s ease;
+    }
+    .chrome-layer.visible .chrome-topbar { opacity: 1; transform: translateY(0); }
+    .chrome-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 27px; font-size: 14px; font-weight: 800; letter-spacing: -.03em; }
+    .chrome-brand-mark { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: white; background: var(--accent); }
+    .chrome-brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: .1em; }
+    .chrome-new { width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; color: white; background: var(--accent); text-align: left; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chrome-section-label { margin: 23px 8px 8px; color: var(--faint); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .chrome-nav { display: grid; gap: 3px; }
+    .chrome-nav button {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 10px;
+      border: 0; border-radius: 9px; color: var(--muted); background: transparent;
+      text-align: left; font-size: 12px; cursor: pointer;
+    }
+    .chrome-nav button:hover, .chrome-nav button.active { color: var(--accent); background: var(--accent-soft); }
+    .chrome-recent button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chrome-spacer { flex: 1; }
+    .chrome-profile { display: flex; align-items: center; gap: 9px; padding: 13px 7px 2px; border-top: 1px solid var(--border); }
+    .chrome-profile .author-avatar { width: 31px; height: 31px; border-radius: 50%; }
+    .chrome-profile strong { display: block; font-size: 11px; }
+    .chrome-profile small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .chrome-breadcrumb { color: var(--muted); font-size: 11px; }
+    .chrome-breadcrumb strong { color: var(--text); }
+    .chrome-top-actions { display: flex; align-items: center; gap: 8px; }
+    .chrome-top-actions button { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); background: var(--surface); font-size: 10px; cursor: pointer; }
+    .chrome-close { border: 0 !important; color: var(--text) !important; font-size: 17px !important; }
+    .menu-notice { position: fixed; z-index: 60; top: 69px; right: 22px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); background: var(--surface); box-shadow: var(--shadow-soft); font-size: 10px; opacity: 0; pointer-events: none; transform: translateY(-5px); transition: .18s ease; }
+    .menu-notice.show { opacity: 1; transform: translateY(0); }
+
+    .toast {
+      position: fixed; z-index: 70; left: 50%; bottom: 103px; transform: translate(-50%, 8px);
+      padding: 9px 13px; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); background: var(--surface); box-shadow: var(--shadow-soft);
+      font-size: 11px; opacity: 0; pointer-events: none; transition: .18s ease;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(215, 91, 118, .25); } 50% { box-shadow: 0 0 0 6px rgba(215, 91, 118, 0); } }
+
+    @media (max-width: 980px) {
+      .article-grid { grid-template-columns: minmax(0, 760px); }
+      .article-rail { display: none; }
+      .reading-area { padding-top: 58px; }
+    }
+    @media (max-width: 620px) {
+      .reading-area { padding: 70px 19px 168px; }
+      h1 { font-size: 36px; }
+      .dek { font-size: 15px; }
+      .flow-steps { grid-template-columns: 1fr; gap: 7px; padding: 13px; }
+      .flow-step { min-height: 0; display: grid; grid-template-columns: 24px 27px 1fr; align-items: center; gap: 7px; padding: 10px; }
+      .step-num, .step-symbol, .step-name { margin: 0; }
+      .step-caption { grid-column: 3; margin-top: -3px; }
+      .flow-arrow { transform: rotate(90deg); line-height: .8; }
+      .comparison { grid-template-columns: 1fr; }
+      .composer-dock { bottom: 12px; width: calc(100vw - 20px); padding-left: 11px; }
+      .dock-hint { margin-left: 0; }
+      .chrome-trigger { top: 12px; right: 12px; }
+      .chrome-sidebar { width: min(285px, 83vw); }
+      .chrome-topbar { left: min(285px, 83vw); padding: 0 12px; }
+      .chrome-top-actions button:not(.chrome-close) { display: none; }
+      .article-tools { display: none; }
+      .author-row { margin-bottom: 27px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Quiet page: the three-dot button is the only always-visible app control. -->
+  <button class="chrome-trigger" id="chromeTrigger" type="button" aria-label="Open workspace menu" aria-expanded="false" title="Workspace menu">···</button>
+
+  <div class="page-shell">
+    <main class="reading-area" id="readingArea">
+      <div class="article-grid">
+        <article class="article">
+          <div class="article-meta">
+            <span class="meta-pill">Learning note</span>
+            <span class="meta-dot"></span>
+            <span>Developer fundamentals</span>
+            <span class="meta-dot"></span>
+            <span>6 min read</span>
+          </div>
+
+          <h1>Git commits, without the mystery.</h1>
+          <p class="dek">A practical mental model for what happens when you save work with Git—and why a commit is more than just another file copy.</p>
+
+          <div class="author-row">
+            <div class="author-avatar">N</div>
+            <div>
+              <div class="author-name">Northstar Learning</div>
+              <div class="author-detail">A sample answer layout · Updated just now</div>
+            </div>
+            <div class="article-tools">
+              <button class="soft-icon" id="focusToggle" type="button" title="Toggle reading focus" aria-label="Toggle reading focus">◉</button>
+              <button class="soft-icon" id="shareButton" type="button" title="Copy page link" aria-label="Copy page link">↗</button>
+            </div>
+          </div>
+
+          <section class="article-section" id="mental-model">
+            <h2>Start with one simple idea</h2>
+            <p>Imagine you are working on a project and reach a point where everything is in a good state. You want to save that point so you can return to it later. That is the job of a <span class="highlight">Git commit</span>.</p>
+            <p>But Git does not save everything the moment you type <code>git commit</code>. There is one important step in between: <strong>staging</strong>. Think of it as choosing exactly what should go into your next saved checkpoint.</p>
+
+            <div class="insight-block">
+              <div class="insight-icon">✳</div>
+              <div>
+                <div class="insight-label">The key idea</div>
+                <p><strong>A commit is a named checkpoint of your project.</strong> Staging decides what goes into that checkpoint; committing records it in your repository's history.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="three-stages">
+            <h2>See the three stages</h2>
+            <p>Click each step below. The explanation underneath will change so you can inspect the flow instead of just reading about it.</p>
+
+            <div class="visual-card">
+              <div class="visual-head">
+                <div>
+                  <div class="visual-title">From edited file to saved checkpoint</div>
+                  <div class="visual-subtitle">Select a stage to see what Git is tracking.</div>
+                </div>
+                <div class="visual-kicker">Interactive visual</div>
+              </div>
+              <div class="flow-steps" role="group" aria-label="Git commit stages">
+                <button class="flow-step active" type="button" data-step="0" aria-pressed="true">
+                  <span class="step-num">01 / EDIT</span><span class="step-symbol">📝</span>
+                  <span class="step-name">Working directory</span><span class="step-caption">Your files change here.</span>
+                </button>
+                <div class="flow-arrow" aria-hidden="true">→</div>
+                <button class="flow-step" type="button" data-step="1" aria-pressed="false">
+                  <span class="step-num">02 / SELECT</span><span class="step-symbol">📦</span>
+                  <span class="step-name">Staging area</span><span class="step-caption">Choose what to include.</span>
+                </button>
+                <div class="flow-arrow" aria-hidden="true">→</div>
+                <button class="flow-step" type="button" data-step="2" aria-pressed="false">
+                  <span class="step-num">03 / SAVE</span><span class="step-symbol">📸</span>
+                  <span class="step-name">Repository commit</span><span class="step-caption">Record a checkpoint.</span>
+                </button>
+              </div>
+              <div class="step-detail" aria-live="polite">
+                <div class="step-detail-mark">◆</div>
+                <div><strong id="stepDetailTitle">1. Working directory — where edits happen</strong><span id="stepDetailText">You create, modify, or delete files. Git notices these changes, but they are not yet part of the next commit.</span></div>
+              </div>
+              <div class="visual-foot"><span>Tip: you can stage only one file even when five files have changed.</span><span>Try the steps ↑</span></div>
+            </div>
+          </section>
+
+          <section class="article-section" id="important-difference">
+            <h2>Staging is not the same as committing</h2>
+            <p>This is the part that often causes confusion. Staging prepares a selection. Committing saves that selection as a new point in history.</p>
+            <div class="comparison">
+              <div class="compare-card bad">
+                <div class="compare-label">◷ &nbsp; Staging</div>
+                <p>“These are the changes I want in my next checkpoint.” It prepares the snapshot, but does not add a permanent commit to history.</p>
+              </div>
+              <div class="compare-card good">
+                <div class="compare-label">✓ &nbsp; Committing</div>
+                <p>“Save this prepared checkpoint.” Git records the snapshot and creates a commit with an ID, message, and links to its history.</p>
+              </div>
+            </div>
+            <p><span class="inline-note">Remember this</span> You can stage, review, change your mind, and stage again before you commit.</p>
+          </section>
+
+          <section class="article-section" id="try-it">
+            <h2>Try the commands yourself</h2>
+            <p>Here is the smallest useful sequence. Run these from inside your Git project folder.</p>
+            <div class="code-card">
+              <div class="code-head"><span><strong>Terminal</strong> &nbsp;·&nbsp; sample workflow</span><button class="copy-btn" id="copyCommands" type="button">▢ Copy commands</button></div>
+              <pre><span class="code-comment"># Check which files have changed</span>
+<span class="code-command">git status</span>
+
+<span class="code-comment"># Stage one file for the next commit</span>
+<span class="code-command">git add app.js</span>
+
+<span class="code-comment"># Save the staged changes in history</span>
+<span class="code-command">git commit -m</span> <span class="code-string">"Add app setup"</span></pre>
+            </div>
+          </section>
+
+          <section class="article-section" id="under-the-hood">
+            <h2>What does Git actually remember?</h2>
+            <p>There is another layer beneath the commands. Git stores objects that describe content and history. You do not need to memorize every object today, but this is the next useful concept.</p>
+            <div class="accordion" id="objectAccordion">
+              <button class="accordion-trigger" type="button" aria-expanded="false">
+                <span class="accordion-icon">⌘</span>
+                <span class="accordion-title">Open the deeper explanation</span>
+                <span class="accordion-hint">Optional detail</span>
+                <span class="chevron">⌄</span>
+              </button>
+              <div class="accordion-content">
+                <p>A commit object points to a root tree, stores metadata such as the author, timestamp, and commit message, and usually points to a parent commit. Tree objects describe directories and file names; blob objects store file contents. This is why Git history can connect one saved project state to another without treating every commit as a completely unrelated folder.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="article-section" id="remember">
+            <h2>What to remember</h2>
+            <ul class="takeaway-list">
+              <li><span class="check-mark">✓</span><span><strong>Working directory:</strong> where you edit files.</span></li>
+              <li><span class="check-mark">✓</span><span><strong>Staging area:</strong> where you select the changes for the next commit.</span></li>
+              <li><span class="check-mark">✓</span><span><strong>Commit:</strong> a saved checkpoint that becomes part of repository history.</span></li>
+            </ul>
+          </section>
+
+          <div class="end-note"><strong>Next useful question:</strong> What files and objects does Git create inside the <code>.git</code> folder when a commit is made? That is a natural next step after understanding this flow.</div>
+        </article>
+
+        <aside class="article-rail" aria-label="Article navigation">
+          <div class="rail-label">In this answer</div>
+          <nav class="toc" id="toc">
+            <a href="#mental-model" class="active">The mental model</a>
+            <a href="#three-stages">Three stages</a>
+            <a href="#important-difference">Staging vs committing</a>
+            <a href="#try-it">Try the commands</a>
+            <a href="#under-the-hood">Under the hood</a>
+            <a href="#remember">What to remember</a>
+          </nav>
+          <div class="rail-card">
+            <div class="rail-card-label">Reading progress</div>
+            <strong><span id="progressPercent">15</span>% explored</strong>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <p>Scroll through the answer. This small indicator follows your reading progress.</p>
+          </div>
+          <div class="rail-card">
+            <div class="rail-card-label">Try an interaction</div>
+            <strong>Explore the Git flow</strong>
+            <p>Click the three stages in the diagram to switch the explanation.</p>
+            <button class="rail-action" id="jumpToDiagram" type="button">Go to visual ↓</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Compact prompt / voice dock -->
+  <form class="composer-dock" id="composerForm">
+    <div class="composer-main">
+      <div class="composer-mark">✳</div>
+      <textarea id="messageInput" rows="1" aria-label="Write a prompt" placeholder="Ask a follow-up or give your next instruction..."></textarea>
+      <div class="composer-actions">
+        <button class="dock-button voice" id="voiceButton" type="button" aria-label="Voice input" title="Voice input">♩</button>
+        <button class="dock-button send" type="submit" aria-label="Send prompt" title="Send">↑</button>
+      </div>
+    </div>
+    <div class="dock-hint">
+      <span>↵ Enter to send</span>
+      <span>·</span>
+      <span>Click the mic for voice mode</span>
+      <span class="dock-status" id="dockStatus">Prototype mode</span>
+    </div>
+  </form>
+
+  <!-- Hidden workspace chrome: opens from the three-dot button. -->
+  <div class="chrome-layer" id="chromeLayer" aria-hidden="true">
+    <div class="chrome-backdrop" id="chromeBackdrop"></div>
+    <aside class="chrome-sidebar" aria-label="Workspace navigation">
+      <div class="chrome-brand"><span class="chrome-brand-mark">N</span><span>Northstar<small>WORKSPACE</small></span></div>
+      <button class="chrome-new" id="newConversation" type="button">＋ &nbsp; New conversation</button>
+      <div class="chrome-section-label">Workspace</div>
+      <nav class="chrome-nav">
+        <button class="active" type="button">⌂ &nbsp; Overview</button>
+        <button type="button">◇ &nbsp; Projects</button>
+        <button type="button">▤ &nbsp; Library</button>
+        <button type="button">⚙ &nbsp; Settings</button>
+      </nav>
+      <div class="chrome-section-label">Recent</div>
+      <nav class="chrome-nav chrome-recent">
+        <button type="button">Understanding application flow</button>
+        <button type="button">Database design notes</button>
+        <button type="button">Git commit storage</button>
+        <button type="button">Learning roadmap</button>
+      </nav>
+      <div class="chrome-spacer"></div>
+      <div class="chrome-profile"><div class="author-avatar">U</div><div><strong>Your workspace</strong><small>Personal account</small></div></div>
+    </aside>
+    <header class="chrome-topbar">
+      <div class="chrome-breadcrumb">Workspace &nbsp; / &nbsp; <strong>Learning note</strong></div>
+      <div class="chrome-top-actions">
+        <button id="themeToggle" type="button">☾ &nbsp; Switch theme</button>
+        <button id="focusModeButton" type="button">◉ &nbsp; Reading focus</button>
+        <button class="chrome-close" id="chromeClose" type="button" aria-label="Close menu">×</button>
+      </div>
+    </header>
+  </div>
+
+  <div class="menu-notice" id="menuNotice">Workspace controls are open. Close with the × or three dots.</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+    // Three dots reveal both the former sidebar and top header together.
+    const chromeLayer = $('#chromeLayer');
+    const chromeTrigger = $('#chromeTrigger');
+    const menuNotice = $('#menuNotice');
+    let noticeTimer;
+    function setChrome(open) {
+      chromeLayer.classList.toggle('visible', open);
+      chromeLayer.setAttribute('aria-hidden', String(!open));
+      chromeTrigger.setAttribute('aria-expanded', String(open));
+      chromeTrigger.textContent = open ? '×' : '···';
+      chromeTrigger.setAttribute('aria-label', open ? 'Close workspace menu' : 'Open workspace menu');
+      menuNotice.classList.toggle('show', open);
+      clearTimeout(noticeTimer);
+      if (open) noticeTimer = setTimeout(() => menuNotice.classList.remove('show'), 2600);
+    }
+    chromeTrigger.addEventListener('click', () => setChrome(!chromeLayer.classList.contains('visible')));
+    $('#chromeBackdrop').addEventListener('click', () => setChrome(false));
+    $('#chromeClose').addEventListener('click', () => setChrome(false));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setChrome(false); });
+
+    // Theme toggle is intentionally inside the revealed app header.
+    $('#themeToggle').addEventListener('click', () => {
+      const nextTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+      document.body.dataset.theme = nextTheme;
+      $('#themeToggle').textContent = nextTheme === 'light' ? '☾  Switch theme' : '☀  Switch theme';
+    });
+
+    // Clickable flow diagram.
+    const stepInfo = [
+      ['1. Working directory — where edits happen', 'You create, modify, or delete files. Git notices these changes, but they are not yet part of the next commit.'],
+      ['2. Staging area — choose what belongs', 'Use git add to select specific changes. You can stage one file, several files, or even selected parts of a file.'],
+      ['3. Repository commit — save the checkpoint', 'Run git commit to record the staged snapshot. Git gives it an ID and connects it to the project history.']
+    ];
+    $$('.flow-step').forEach((button) => {
+      button.addEventListener('click', () => {
+        $$('.flow-step').forEach((step) => {
+          const active = step === button;
+          step.classList.toggle('active', active);
+          step.setAttribute('aria-pressed', String(active));
+        });
+        const [title, description] = stepInfo[Number(button.dataset.step)];
+        $('#stepDetailTitle').textContent = title;
+        $('#stepDetailText').textContent = description;
+      });
+    });
+
+    // Expand / collapse the optional deep dive.
+    $('#objectAccordion .accordion-trigger').addEventListener('click', (event) => {
+      const accordion = $('#objectAccordion');
+      const isOpen = accordion.classList.toggle('open');
+      event.currentTarget.setAttribute('aria-expanded', String(isOpen));
+      $('.accordion-hint', event.currentTarget).textContent = isOpen ? 'Hide detail' : 'Optional detail';
+    });
+
+    // Copy sample commands without needing a library.
+    const commandText = 'git status\ngit add app.js\ngit commit -m "Add app setup"';
+    function showToast(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2100);
+    }
+    $('#copyCommands').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(commandText);
+        showToast('Commands copied to clipboard');
+      } catch {
+        showToast('Clipboard access is unavailable in this browser context');
+      }
+    });
+
+    // The compact composer is a visual prototype, not connected to a model.
+    const messageInput = $('#messageInput');
+    messageInput.addEventListener('input', () => {
+      messageInput.style.height = 'auto';
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 100) + 'px';
+    });
+    $('#composerForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = messageInput.value.trim();
+      if (!value) { showToast('Write a prompt first'); return; }
+      $('#dockStatus').textContent = 'Prompt captured';
+      showToast('Prototype only — prompt is not sent anywhere');
+      messageInput.value = '';
+      messageInput.style.height = '26px';
+    });
+    messageInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        $('#composerForm').requestSubmit();
+      }
+    });
+
+    // Voice button changes state to show the proposed interaction.
+    const voiceButton = $('#voiceButton');
+    voiceButton.addEventListener('click', () => {
+      const listening = voiceButton.classList.toggle('listening');
+      voiceButton.textContent = listening ? '●' : '♩';
+      voiceButton.setAttribute('aria-label', listening ? 'Stop voice input' : 'Voice input');
+      $('#dockStatus').textContent = listening ? 'Voice mode preview' : 'Prototype mode';
+      showToast(listening ? 'Voice mode preview — microphone is not connected' : 'Voice mode preview stopped');
+    });
+
+    // Reading progress and current section indicator.
+    const sections = $$('.article-section');
+    const tocLinks = $$('.toc a');
+    function updateReadingProgress() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = scrollable > 0 ? Math.max(0, Math.min(100, Math.round(window.scrollY / scrollable * 100))) : 100;
+      $('#progressPercent').textContent = percent;
+      $('#progressFill').style.width = percent + '%';
+      let current = sections[0];
+      sections.forEach((section) => { if (section.getBoundingClientRect().top < 180) current = section; });
+      tocLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === '#' + current.id));
+    }
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+    updateReadingProgress();
+
+    $('#jumpToDiagram').addEventListener('click', () => $('#three-stages').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    $('#shareButton').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(window.location.href); showToast('Page address copied'); }
+      catch { showToast('You can copy this page address from your browser'); }
+    });
+
+    // Focus mode slightly narrows the page and hides the reading rail on larger screens.
+    let focusMode = false;
+    function toggleFocus() {
+      focusMode = !focusMode;
+      document.body.classList.toggle('focus-mode', focusMode);
+      $('.article-grid').style.gridTemplateColumns = focusMode ? 'minmax(0, 820px)' : '';
+      $('.article-grid').style.gap = focusMode ? '0' : '';
+      $('.article-rail').style.display = focusMode ? 'none' : '';
+      showToast(focusMode ? 'Reading focus enabled' : 'Reading focus disabled');
+    }
+    $('#focusToggle').addEventListener('click', toggleFocus);
+    $('#focusModeButton').addEventListener('click', () => { toggleFocus(); setChrome(false); });
+
+    $('#newConversation').addEventListener('click', () => {
+      messageInput.value = '';
+      messageInput.focus();
+      setChrome(false);
+      showToast('New prompt space ready');
+    });
+  </script>
+</body>
+</html>
